@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 
 <head>
 
@@ -7,62 +7,293 @@
 
     <meta
         name="viewport"
-        content="width=device-width, initial-scale=1"
+        content="width=device-width,initial-scale=1"
     >
 
-    <title>SmartNest | Lighting</title>
+    <title>SmartNest · Lighting</title>
+
+    <script>
+
+        function theme(value) {
+            document.documentElement.dataset.theme = value;
+            localStorage.setItem("nest-theme", value);
+        }
+
+        theme(
+            localStorage.getItem("nest-theme") || "dark"
+        );
+
+    </script>
 
     <style>
 
-        body {
-            background: #101920;
-            color: #edf5fa;
-            font: 16px system-ui;
-            margin: 8vh auto;
-            max-width: 660px;
-            padding: 16px;
+        /* ==========================================
+           GLOBAL SETTINGS
+        ========================================== */
+
+        * {
+            box-sizing: border-box;
         }
 
-        form,
-        article {
+        :root {
+            --bg: #101919;
+            --card: #1b2829;
+            --ink: #f2f8f7;
+            --muted: #aec3bf;
+            --line: #344547;
+            --green: #9ce4c0;
+        }
+
+        /* ==========================================
+           LIGHT THEME
+        ========================================== */
+
+        [data-theme=light] {
+            --bg: #f0f5f2;
+            --card: white;
+            --ink: #18352e;
+            --muted: #50665f;
+            --line: #d6e2dc;
+            --green: #9ce4c0;
+        }
+
+        /* ==========================================
+           PAGE LAYOUT
+        ========================================== */
+
+        body {
+            margin: auto;
+            padding: 0 5% 48px;
+            max-width: 1250px;
+            background: var(--bg);
+            color: var(--ink);
+            font: 16px "Segoe UI", sans-serif;
+        }
+
+        header,
+        .row,
+        nav {
             display: flex;
             align-items: center;
             gap: 12px;
-            flex-wrap: wrap;
         }
 
-        article {
-            background: #1d2c36;
-            padding: 18px;
-            margin: 12px 0;
-            border-radius: 14px;
+        header,
+        .row {
+            justify-content: space-between;
         }
 
-        strong {
-            flex: 1;
+        header {
+            padding: 24px 0;
+            border-bottom: 1px solid var(--line);
         }
+
+        b {
+            font-size: 22px;
+            letter-spacing: -1px;
+        }
+
+        small,
+        p {
+            color: var(--muted);
+        }
+
+        /* ==========================================
+           BUTTONS AND INPUTS
+        ========================================== */
 
         button,
         input {
+            border: 1px solid var(--line);
+            border-radius: 12px;
+            padding: 12px 16px;
             font: inherit;
-            border: 0;
-            padding: 10px 16px;
-            border-radius: 9px;
+            color: inherit;
+            background: var(--card);
         }
 
         button {
-            background: #99efd2;
-            color: #102831;
             cursor: pointer;
-            transition: 0.2s;
+            font-size: 14px;
+            font-weight: 600;
+            transition: transform .18s;
         }
 
         button:hover {
-            background: #64dbb5;
+            transform: translateY(-2px);
         }
 
-        small {
-            color: #9abcc9;
+        .primary {
+            background: var(--green);
+            color: #12382b;
+            border-color: transparent;
+        }
+
+        /* ==========================================
+           DASHBOARD HERO
+        ========================================== */
+
+        .hero {
+            position: relative;
+            isolation: isolate;
+            overflow: hidden;
+            margin: 32px 0;
+            padding: 36px;
+            border-radius: 24px;
+            background: linear-gradient(
+                110deg,
+                #123b36,
+                #236452
+            );
+            color: white;
+        }
+
+        .hero p {
+            color: #d6ede4;
+        }
+
+        h1 {
+            font-size: clamp(28px, 4vw, 46px);
+            letter-spacing: -1.5px;
+            margin: 12px 0;
+        }
+
+        h2 {
+            font-size: 21px;
+            margin: 30px 0 16px;
+        }
+
+        svg {
+            position: absolute;
+            width: 42%;
+            height: 100%;
+            right: 2%;
+            top: 0;
+            z-index: -1;
+        }
+
+        /* ==========================================
+           DEVICE CARDS
+        ========================================== */
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 16px;
+        }
+
+        article,
+        section {
+            background: var(--card);
+            padding: 22px;
+            border: 1px solid var(--line);
+            border-radius: 20px;
+        }
+
+        article h3 {
+            margin: 22px 0 5px;
+        }
+
+        .dot {
+            width: 36px;
+            height: 36px;
+            border: 9px solid var(--line);
+            background: var(--muted);
+            border-radius: 50%;
+        }
+
+        .on .dot {
+            background: #ffda86;
+            border-color: #76603c;
+            box-shadow: 0 0 22px #ffcb6344;
+        }
+
+        /* ==========================================
+           TOGGLE SWITCHES
+        ========================================== */
+
+        .switch {
+            width: 52px;
+            padding: 4px;
+            border-radius: 30px;
+            background: var(--line);
+        }
+
+        .switch:before {
+            content: "";
+            display: block;
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            background: white;
+            transition: transform .2s;
+        }
+
+        .on .switch {
+            background: #248761;
+        }
+
+        .on .switch:before {
+            transform: translateX(20px);
+        }
+
+        /* ==========================================
+           ACTIVITY HISTORY
+        ========================================== */
+
+        section .row + .row {
+            margin-top: 14px;
+            padding-top: 14px;
+            border-top: 1px solid var(--line);
+        }
+
+        /* ==========================================
+           LOGIN PAGE
+        ========================================== */
+
+        .login {
+            max-width: 420px;
+            margin: 7vh auto;
+        }
+
+        .login input,
+        .login button {
+            display: block;
+            width: 100%;
+            margin: 8px 0 20px;
+        }
+
+        /* ==========================================
+           RESPONSIVE DESIGN
+        ========================================== */
+
+        @media(max-width: 760px) {
+
+            .grid {
+                grid-template-columns: 1fr;
+            }
+
+            .hero {
+                padding: 22px;
+            }
+
+            svg {
+                opacity: .22;
+            }
+
+            header,
+            nav {
+                gap: 7px;
+            }
+
+            button {
+                padding: 10px;
+            }
+
+            section .row {
+                flex-wrap: wrap;
+            }
+
         }
 
     </style>
@@ -71,91 +302,226 @@
 
 <body>
 
-    <h1>SmartNest</h1>
+    <!-- HEADER -->
+
+    <header>
+
+        <b>SmartNest</b>
+
+        <nav>
+
+            <button
+                onclick="theme(document.documentElement.dataset.theme==='dark'?'light':'dark')"
+            >
+                ◐ Theme
+            </button>
+
+            {% if logged %}
+
+                <form method="post" action="/logout">
+                    <button>Sign out</button>
+                </form>
+
+            {% endif %}
+
+        </nav>
+
+    </header>
+
+
+    <!-- LOGIN PAGE -->
 
     {% if not logged %}
 
-        <p>Simulation mode · Demo account</p>
+        <section class="login">
 
-        <form method="post" action="/login">
+            <small>LOCAL SIMULATION</small>
 
-            <input
-                name="user"
-                placeholder="Username"
-                required
-            >
+            <h1>Welcome back</h1>
 
-            <input
-                type="password"
-                name="password"
-                placeholder="Password"
-                required
-            >
+            <p>Sign in to control your home.</p>
 
-            <button type="submit">
-                Sign in
-            </button>
+            <form method="post" action="/login">
 
-        </form>
+                <label>
+                    Username
+
+                    <input
+                        name="user"
+                        autocomplete="username"
+                        required
+                    >
+                </label>
+
+                <label>
+                    Password
+
+                    <input
+                        name="password"
+                        type="password"
+                        autocomplete="current-password"
+                        required
+                    >
+                </label>
+
+                <button class="primary">
+                    Sign in
+                </button>
+
+            </form>
+
+            <small>
+                Demo account · demo / smartnest
+            </small>
+
+        </section>
 
     {% else %}
 
-        <form method="post">
 
-            <strong>Lighting · Simulation mode</strong>
+        <!-- DASHBOARD -->
 
-            <button formaction="/power/0/1">
-                All on
-            </button>
+        {% set count = lights|sum(attribute='is_on') %}
 
-            <button formaction="/power/0/0">
-                All off
-            </button>
+        <div class="hero">
 
-            <button formaction="/logout">
-                Sign out
-            </button>
+            <!-- SMART HOME ILLUSTRATION -->
 
-        </form>
+            <svg
+                viewBox="0 0 380 210"
+                fill="none"
+                stroke="#a1dcc5"
+                stroke-width="2"
+                aria-hidden="true"
+            >
 
-        {% for lamp in lights %}
+                <path
+                    d="M15 180H365
+                    M48 180V90L135 28L222 90V180
+                    M33 101L135 28L237 101
+                    M222 100H335V180
+                    M111 180V121H156V180"
+                />
 
-            <article>
+                {% for lamp in lights[:3] %}
 
-                <strong>
-                    {{ lamp.name }}
-                </strong>
+                    <rect
+                        x="{{ [70,166,255][loop.index0] }}"
+                        y="107"
+                        width="32"
+                        height="36"
+                        rx="3"
+                        fill="{{ '#ffda86' if lamp.is_on else '#17463f' }}"
+                    />
 
-                <small>{{ 'ON' if lamp.is_on else 'OFF' }}</small>
+                {% endfor %}
 
-                <form
-                    method="post"
-                    action="/power/{{ lamp.id }}/{{ 1-lamp.is_on }}"
-                >
+            </svg>
 
-                    <button>
-                        {{ 'Turn off' if lamp.is_on else 'Turn on' }}
-                    </button>
+            <span>HOME / SIMULATION</span>
 
-                </form>
-
-            </article>
-
-        {% endfor %}
-
-        <h3>Recent activity</h3>
-
-        {% for event in events %}
+            <h1>Lighting overview</h1>
 
             <p>
-                <small>
-                    {{ event.created_at }} UTC
-                </small>
-
-                · {{ event.action }}
+                {{ count }} of {{ lights|length }} lights on
             </p>
 
-        {% endfor %}
+            <form method="post">
+
+                <button
+                    class="primary"
+                    formaction="/power/0/1"
+                >
+                    All on
+                </button>
+
+                <button
+                    formaction="/power/0/0"
+                    style="color:var(--ink)"
+                >
+                    All off
+                </button>
+
+            </form>
+
+        </div>
+
+
+        <!-- DEVICE CARDS -->
+
+        <h2>Lights</h2>
+
+        <div class="grid">
+
+            {% for lamp in lights %}
+
+                <article
+                    class="{{ 'on' if lamp.is_on else 'off' }}"
+                >
+
+                    <div class="row">
+
+                        <div class="dot"></div>
+
+                        <form
+                            method="post"
+                            action="/power/{{ lamp.id }}/{{ 1-lamp.is_on }}"
+                        >
+
+                            <button
+                                class="switch"
+                                role="switch"
+                                aria-label="{{ lamp.name }}"
+                                aria-checked="{{ 'true' if lamp.is_on else 'false' }}"
+                            ></button>
+
+                        </form>
+
+                    </div>
+
+                    <h3>{{ lamp.name }}</h3>
+
+                    <small>{{ 'ON' if lamp.is_on else 'OFF' }}</small>
+
+                    <small>
+                        · Room {{ lamp.room_id }}
+                        · Set to {{ lamp.brightness }}%
+                    </small>
+
+                </article>
+
+            {% endfor %}
+
+        </div>
+
+
+        <!-- RECENT ACTIVITY -->
+
+        <h2>Recent activity</h2>
+
+        <section>
+
+            {% for event in events %}
+
+                <div class="row">
+
+                    <span>{{ event.action }}</span>
+
+                    <small>
+                        {{ event.created_at }} UTC
+                    </small>
+
+                </div>
+
+            {% else %}
+
+                <small>
+                    Switch a light to see your first event.
+                </small>
+
+            {% endfor %}
+
+        </section>
 
     {% endif %}
 
