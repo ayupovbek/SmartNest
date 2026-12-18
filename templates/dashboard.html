@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+
+    <meta charset="utf-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1"
+    >
+
+    <title>SmartNest | Lighting</title>
+
+    <style>
+
+        body {
+            background: #101920;
+            color: #edf5fa;
+            font: 16px system-ui;
+            margin: 8vh auto;
+            max-width: 660px;
+            padding: 16px;
+        }
+
+        form,
+        article {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        article {
+            background: #1d2c36;
+            padding: 18px;
+            margin: 12px 0;
+            border-radius: 14px;
+        }
+
+        strong {
+            flex: 1;
+        }
+
+        button,
+        input {
+            font: inherit;
+            border: 0;
+            padding: 10px 16px;
+            border-radius: 9px;
+        }
+
+        button {
+            background: #99efd2;
+            color: #102831;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        button:hover {
+            background: #64dbb5;
+        }
+
+        small {
+            color: #9abcc9;
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+    <h1>SmartNest</h1>
+
+    {% if not logged %}
+
+        <p>Simulation mode · Demo account</p>
+
+        <form method="post" action="/login">
+
+            <input
+                name="user"
+                placeholder="Username"
+                required
+            >
+
+            <input
+                type="password"
+                name="password"
+                placeholder="Password"
+                required
+            >
+
+            <button type="submit">
+                Sign in
+            </button>
+
+        </form>
+
+    {% else %}
+
+        <form method="post">
+
+            <strong>Lighting · Simulation mode</strong>
+
+            <button formaction="/power/0/1">
+                All on
+            </button>
+
+            <button formaction="/power/0/0">
+                All off
+            </button>
+
+            <button formaction="/logout">
+                Sign out
+            </button>
+
+        </form>
+
+        {% for lamp in lights %}
+
+            <article>
+
+                <strong>
+                    {{ lamp.name }}
+                </strong>
+
+                <small>{{ 'ON' if lamp.is_on else 'OFF' }}</small>
+
+                <form
+                    method="post"
+                    action="/power/{{ lamp.id }}/{{ 1-lamp.is_on }}"
+                >
+
+                    <button>
+                        {{ 'Turn off' if lamp.is_on else 'Turn on' }}
+                    </button>
+
+                </form>
+
+            </article>
+
+        {% endfor %}
+
+        <h3>Recent activity</h3>
+
+        {% for event in events %}
+
+            <p>
+                <small>
+                    {{ event.created_at }} UTC
+                </small>
+
+                · {{ event.action }}
+            </p>
+
+        {% endfor %}
+
+    {% endif %}
+
+</body>
+
+</html>
