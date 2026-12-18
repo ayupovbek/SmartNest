@@ -1,0 +1,24 @@
+{% set groups = [
+('Creational','home.py',[
+('Factory Method','SensorSetup.install','The installation step starts the sensor. Each setup subclass chooses the sensor type.','Compare TemperatureSetup with MotionSetup.'),
+('Abstract Factory','RoomFactory','Office and hallway kits pair a brightness preset with a sensor type.','Add an office light and a hallway light. Compare 90% and 25%.'),
+('Builder','RuleBuilder','A condition and an action form a rule. An incomplete rule cannot be built.','Enable motion lighting and simulate movement.')]),
+('Structural','lighting.py',[
+('Adapter','LampAdapter','The hallway lamp converts turn_on and turn_off to numeric power values.','Toggle Hallway light. Its brightness is fixed.'),
+('Decorator','LoggedLight','Each light records its state after a power command without changing the lamp class.','Change a light, then open Activity.'),
+('Composite','LightGroup','The home contains rooms, each holding lights that share the same power operations.','Compare Room off and All off.'),
+('Facade','LightingFacade','A flat list of lights becomes a hierarchy with shared logging behind one interface.','Compare the grouped Office command with a single lamp.')]),
+('Behavioral','control.py',[
+('Observer','ObservableMotionSensor','A motion event notifies security and a lighting rule independently.','Disable the lighting rule, arm security, simulate motion.'),
+('Strategy','ClimateController','The selected function decides when to cool the office.','Try 25 °C in Comfort and Eco.'),
+('Command','LightCommand','A command stores the previous state of each affected light for one undo.','Start with mixed lights, choose All off, then Undo.'),
+('State','SecuritySystem','The current state determines the response to movement.','Compare motion when disarmed and armed.'),
+('Chain of Responsibility','Check.handle','A request must pass permission and connection checks before execution.','Simulate an outage in Settings and try All on.')])
+] %}
+{% for group,file,items in groups %}
+<h2>{{group}} · {{items|length}}</h2>
+<section><small>patterns/{{group|lower}}/{{file}}</small><hr style="border:0;border-top:1px solid var(--line);margin:16px 0">
+{% for name,source,description,demo in items %}
+<details><summary>{{name}}</summary><p><code>{{source}}</code> · {{description}}</p><p>{{demo}}</p></details>
+{% endfor %}</section>
+{% endfor %}

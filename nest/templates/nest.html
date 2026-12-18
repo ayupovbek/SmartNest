@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SmartNest · {{ page or 'Sign in' }}</title>
+<script>document.documentElement.dataset.theme=localStorage.getItem('nest-theme')||'dark'</script>
+<link rel="stylesheet" href="/assets/nest.css">
+<script defer src="/assets/nest.js"></script>
+</head>
+<body>
+{% macro btn(action,label,style='') %}
+<form method="post" action="/action/{{action}}"><button class="{{style}}">{{label}}</button></form>
+{% endmacro %}
+{% macro theme() %}<button type="button" id="theme">◐ &nbsp; Theme</button>{% endmacro %}
+{% macro brand() %}<b class="brand"><svg viewBox="0 0 32 32" width="33" height="33" fill="none" stroke="currentColor" stroke-width="3"><path d="M3 15L16 4L29 15V28H20V17H12V28H3Z" stroke-linejoin="round"/></svg>SmartNest</b>{% endmacro %}
+{% macro activity() %}
+<section>{% for event in events %}<div class="line"><span>{{ event.action }}</span><time datetime="{{event.created_at|replace(' ','T')}}Z">{{event.created_at}} UTC</time></div>
+{% else %}No activity yet. Try a light switch.{% endfor %}</section>
+{% endmacro %}
+{% macro card(lamp) %}
+<article class="{{'lit' if lamp.is_on else ''}}">
+<div class="row"><i class="bulb"></i>
+<form method="post" action="/power/{{ lamp.id }}/{{ 1-lamp.is_on }}"><button role="switch" aria-checked="{{'true' if lamp.is_on else 'false'}}" aria-label="{{lamp.name}}"></button></form></div>
+<h3>{{lamp.name}}</h3><small>{{ 'ON' if lamp.is_on else 'OFF' }}</small><small> · {{rooms[lamp.room_id]}} · {{lamp.brightness}}%</small>
+{% if page=='Devices' and lamp.id!=3 %}
+<form class="tools" action="/action/brightness" method="post"><input name="id" type="hidden" value="{{lamp.id}}"><input aria-label="Brightness percent" type="number" name="level" required min="1" max="100" value="{{lamp.brightness}}"><button>Set %</button></form>
+{% elif page=='Devices' %}<p>Legacy lamp · fixed brightness</p>{% endif %}
+</article>
+{% endmacro %}
+{% macro actions() %}
+<div class="tools"><form method="post"><button class="primary" formaction="/power/0/1">All on</button> <button formaction="/power/0/0">All off</button></form>
+{% if s.undo %}{{btn('undo','↶ Undo')}}{% endif %}</div>
+{% endmacro %}
+{% macro security() %}
+<div class="grid two"><section><small>SECURITY SYSTEM</small><h2>{{s.security}}</h2>
+<div class="tools">{{btn('disarm','Disarm') if s.security!='Disarmed' else btn('arm','Arm away','primary')}}{{btn('motion','Simulate motion')}}</div>
+<p>Armed motion triggers an alarm. Disarm to reset.</p></section>
+<section><small>ENTRANCE</small><h2>{{'Locked' if s.locked else 'Unlocked'}}</h2><div class="tools">{{btn('lock','Unlock door' if s.locked else 'Lock door')}}{{btn('smoke','Clear smoke' if s.smoke else 'Simulate smoke')}}</div><p>Door and smoke events are simulated.</p></section></div>
+{% endmacro %}
+{% macro climate() %}
+<section><div class="row"><h3>Office cooling</h3><b>AC {{'running' if s.ac else 'idle'}}</b></div>
+<form method="post" action="/action/climate" class="tools">
+<label>Room °C <input type="number" name="temp" min="10" max="40" required value="{{s.temp}}"></label>
+<select aria-label="Strategy" name="mode">{% for m in ['Comfort','Eco'] %}<option {{'selected' if m==s.mode}}>{{m}}</option>{% endfor %}</select>
+<button class="primary">Apply</button></form><p>Cooling starts above 23 °C in Comfort and above 27 °C in Eco.</p></section>
+{% endmacro %}
+{% if not logged %}
+<header>{{brand()}}{{theme()}}</header>
+<section class="login"><small>LOCAL SIMULATION</small><h1>Welcome back</h1>
+{% if invalid %}<p role="alert">Check your username and password.</p>{% endif %}
+<form method="post" action="/login"><label>Username<input name="user" autocomplete="username" required></label>
+<label>Password<input type="password" name="password" autocomplete="current-password" required></label><button class="primary">Sign in</button></form>
+<small>Demo account · demo / smartnest</small></section>
+{% else %}
+<aside>{{brand()}}<nav>{% for name in pages %}<a class="{{'active' if page==name}}" href="/?page={{name}}"><span>{{['⌂','▦','◉','↯','◇','ϟ','≡','▤','⚙'][loop.index0]}}</span>{{name}}</a>{% endfor %}</nav>
+<footer>LOCAL SIMULATION<br>SmartNest · SFT6212</footer></aside>
+<main data-page="{{page}}">
+<header><div><small>MY HOME &nbsp; / &nbsp; SIMULATION</small><h1>{{page}}</h1></div>
+<div class="tools">{{theme()}}<form method="post" action="/logout"><button>Sign out</button></form></div></header>
+{% for m in get_flashed_messages() %}<div class="alert">{{m}}</div>{% endfor %}
+{% if s.security=='Alarm' or s.smoke %}<div class="alert">Simulation · {{'Motion detected. ' if s.security=='Alarm'}}{{'Smoke detected. ' if s.smoke}}<a href="/?page=Security">Open security</a></div>{% endif %}
+{% if s.offline %}<div class="alert">Lighting offline · <a href="/?page=Settings">Reconnect in Settings</a></div>{% endif %}
+{% if page=='Overview' %}
+<div class="hero">
+{% include 'house.svg' %}
+<small>LIGHTING &nbsp; / &nbsp; {{rooms|length}} ROOMS</small>
+<h2>{{ lights|sum(attribute='is_on') }} of {{ lights|length }} lights on</h2>
+{{actions()}}
+</div>
+<div class="grid stats">{% for label,v,link in [('Office climate',s.temp|string+' °C · '+s.mode,'Automation'),('Security',s.security,'Security'),('Estimated load',watts|string+' W','Energy')] %}
+<a href="/?page={{link}}"><small>{{label}} ↗</small><h3>{{v}}</h3></a>{% endfor %}</div>
+<div class="row"><h2>Lighting</h2><a href="/?page=Devices">Devices →</a></div>
+<div class="grid">{% for lamp in lights %}{{card(lamp)}}{% endfor %}</div>
+<div class="row"><h2>Recent activity</h2><a href="/?page=Activity">View log →</a></div>{{activity()}}
+{% elif page=='Rooms' %}
+{% for rid,room in rooms.items() %}<div class="row"><h2>{{room}}</h2>
+<form method="post" action="/action/room"><input type="hidden" name="room" value="{{rid}}"><button name="value" value="1">Room on</button> <button name="value" value="0">Room off</button></form></div>
+<div class="grid">{% for lamp in lights if lamp.room_id==rid %}{{card(lamp)}}{% endfor %}</div>{% endfor %}
+{% if s.undo %}<br>{{btn('undo','↶ Undo last lighting command')}}{% endif %}
+{% elif page=='Devices' %}
+<section><h3>Add a light</h3><form class="tools" method="post" action="/action/add"><input name="name" placeholder="Light name" maxlength="36" required><select name="room" aria-label="Room">{% for k,v in rooms.items() %}<option value="{{k}}">{{v}}</option>{% endfor %}</select><button class="primary">Add light</button></form></section>
+<h2>Lights</h2><div class="grid">{% for lamp in lights %}{{card(lamp)}}{% endfor %}</div>
+<h2>Office appliances</h2><div class="grid two"><section><h3>TV · {{'On' if s.tv else 'Off'}}</h3>
+<div class="tools">{{btn('tv','Turn off' if s.tv else 'Turn on')}}<form method="post" action="/action/volume"><input name="volume" aria-label="Volume" type="number" min="0" max="100" value="{{s.volume}}" required> <button>Set volume</button></form></div></section>
+<section><h3>Smart plug · {{'On' if s.plug else 'Off'}}</h3><div class="tools">{{btn('plug','Turn off' if s.plug else 'Turn on')}}</div></section></div><br>{{climate()}}
+{% elif page=='Automation' %}
+{{climate()}}<h2>Hallway motion</h2>
+<section><h3>When motion is detected, turn on hallway lights</h3><div class="tools">{{btn('auto','Disable rule' if s.auto else 'Enable rule')}}{{btn('motion','Simulate motion','primary')}}</div>
+<p>Rule {{'enabled' if s.auto else 'disabled'}} · Security responds independently.</p></section>
+<h2>Daily schedule</h2>
+<div class="grid two"><section><h3>Lights off · {{s.schedule or 'Disabled'}}</h3>
+<form method="post" action="/action/schedule" class="tools"><input aria-label="Lights off time" type="time" name="time" value="{{s.schedule}}"><button>Save schedule</button></form><p>Clear the time and save to disable.</p></section>
+<section><h3>Simulation clock · {{s.clock}}</h3><form method="post" action="/action/clock" class="tools"><input aria-label="Simulated time" type="time" name="time" required value="{{s.clock}}"><button>Advance</button></form><p>Time moves only when you advance it. An earlier time advances to the next day.</p></section></div>
+{% elif page=='Security' %}{{security()}}<h2>Recent activity</h2>{{activity()}}
+{% elif page=='Activity' %}<p>Latest 100 events · Almaty time</p>{{activity()}}
+{% elif page=='Energy' %}
+<section><small>ESTIMATED POWER</small><h1>{{watts}} W</h1>
+<p>At this load for one hour · {{'%.3f'|format(watts/1000)}} kWh · {{'%.2f'|format(watts*s.tariff/1000)}} KZT</p>
+{% for k,v in usage.items() %}<div class="row"><b>{{k}}</b>{{v}} W</div><progress value="{{v}}" max="{{watts or 1}}"></progress>{% endfor %}
+<p>Simulation assumes 9 W per light at full brightness, 800 W for cooling, 90 W for TV and 45 W for the plug load. No meter is connected.</p></section>
+{% elif page=='Settings' %}
+<section><h3>Demo tariff</h3><form class="tools" action="/action/tariff" method="post"><input aria-label="Tariff" name="tariff" type="number" required min="1" max="1000" value="{{s.tariff}}"> KZT/kWh <button>Save tariff</button></form><p>Used only for estimated costs.</p></section><br>
+<section><h3>Lighting connection</h3><p>Test how power commands respond to an offline controller.</p>{{btn('offline','Reconnect lights' if s.offline else 'Simulate outage')}}</section>
+{% elif page=='Patterns' %}
+{% include 'patterns.html' %}
+{% endif %}
+</main>
+{% endif %}
+</body></html>

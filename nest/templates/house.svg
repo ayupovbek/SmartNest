@@ -1,0 +1,28 @@
+<svg class="house" viewBox="0 0 520 240" xmlns="http://www.w3.org/2000/svg" aria-label="First three lights">
+<defs>
+<linearGradient id="wall" x2=".8" y2="1"><stop stop-color="#a8dacc"/><stop offset="1" stop-color="#377d73"/></linearGradient>
+<linearGradient id="roof" y2="1" x2="0"><stop stop-color="#295650"/><stop offset="1" stop-color="#102f36"/></linearGradient>
+<linearGradient id="window" y2="1" x2=".1"><stop stop-color="#fff1b5"/><stop offset="1" stop-color="#faad53"/></linearGradient>
+<path id="pine" d="M0 0l-14 40h7l-14 34h16v18h10V74h16L7 40h7Z"/>
+</defs>
+<circle cx="379" cy="65" r="38" fill="#ffedbb"/>
+<path d="M0 189L138 86L187 116L272 43L327 108L363 86L457 139L520 96V240H0Z" fill="#4c9484"/>
+<path d="M201 104L272 43L316 95L276 74L257 91L253 79Z" fill="#afdbcb"/>
+<path d="M0 197L118 149L227 171L408 110L520 160V240H0Z" fill="#256058"/>
+<g fill="#11383a"><use href="#pine" x="93" y="98"/><use href="#pine" x="128" y="115"/><use href="#pine" x="456" y="91"/><use href="#pine" x="483" y="117"/></g>
+<path d="M0 205Q200 174 520 189V240H0Z" fill="#102f34"/>
+<path fill="url(#wall)" d="M142 195V127L212 67L282 127V195Z"/>
+<path fill="#387668" d="M282 195V125H417V195Z"/>
+<path fill="url(#roof)" stroke="#153d3c" stroke-width="5" d="M212 66H352L429 130H282Z"/>
+<path d="M128 135L212 63L292 133" fill="none" stroke="#163438" stroke-width="10"/>
+<path d="M128 131L212 59L292 129H429" stroke="#99c7ad" fill="none" stroke-width="2"/>
+<rect x="196" y="141" width="31" height="54" fill="#173b3b"/>
+<circle cx="219" cy="168" r="2" fill="#f5be77"/>
+{% for lamp in lights[:3] %}
+<g transform="translate({{[153,237,305][loop.index0]}} 141)" stroke="#123439" stroke-width="3">
+<rect width="{{33 if loop.index<3 else 94}}" height="36" fill="{{'url(#window)' if lamp.is_on else '#275259'}}"/>
+<path d="M16 0V36M0 16H33"/>{% if loop.index==3 %}<path d="M33 0V36M64 0V36M33 16H94"/>{% endif %}
+</g>{% endfor %}
+<path d="M146 196H417" stroke="#669a86" stroke-width="3"/>
+<path d="M196 196L154 240H250L227 196Z" fill="#377268"/>
+</svg>
