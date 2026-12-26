@@ -1,0 +1,13 @@
+SmartNest — Autonomous Smart Home Control System
+
+Final Project Defense Video
+Course: Design Patterns (SFT6212)
+Group: SIS-2414CS
+
+Team Members:
+- Ayupov Bek
+- Turmagambet Miras
+- Temirtas Nartay
+
+YouTube Video Link:
+https://youtu.be/b558LF4zxhQ?si=IoheF_RLZrNnD8_N
